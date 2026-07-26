@@ -4,6 +4,7 @@ import 'package:jio_leh/models/user_pin.dart';
 import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/theme.dart';
 import 'package:jio_leh/widgets/app_avatar.dart';
+import 'package:jio_leh/widgets/app_star_rating.dart';
 import 'package:jio_leh/widgets/sentiment_chip.dart';
 
 /// One friend's rating, review, and photos for a shared place, shown on
@@ -79,12 +80,7 @@ class FriendPinCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                for (var star = 1; star <= 5; star++)
-                  Icon(
-                    star <= rating ? Icons.star : Icons.star_border,
-                    color: Colors.amber,
-                    size: 20,
-                  ),
+                AppStarRating(rating: rating.toDouble(), size: 20),
                 if (sentiment != null) ...[
                   const Spacer(),
                   SentimentChip(sentiment: sentiment),

@@ -57,7 +57,7 @@ class PinnedSpotCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.star, color: Colors.amber, size: 14),
+                        const Icon(Icons.star, color: AppColors.star, size: 14),
                         const SizedBox(width: 4),
                         Text(
                           '$rating',
