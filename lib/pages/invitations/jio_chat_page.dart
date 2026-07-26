@@ -6,6 +6,9 @@ import 'package:jio_leh/models/jio_chat_message.dart';
 import 'package:jio_leh/models/open_jio_event.dart';
 import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/services/jio_chat_service.dart';
+import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/widgets/app_page_header.dart';
+import 'package:jio_leh/widgets/app_snack_bar.dart';
 
 /// Group chat for a single Open Jio invite. Only the creator and accepted
 /// invitees can reach this screen (enforced by RLS on the server).
@@ -117,8 +120,7 @@ class _JioChatPageState extends State<JioChatPage> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    context.showAppSnackBar(message, kind: SnackBarKind.error);
   }
 
   void _scrollToBottom() {
@@ -140,12 +142,18 @@ class _JioChatPageState extends State<JioChatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.event.caption)),
-      body: Column(
-        children: [
-          Expanded(child: _buildBody()),
-          _buildComposer(),
-        ],
+      backgroundColor: AppColors.lightBackground,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              child: AppPageHeader(title: widget.event.caption),
+            ),
+            Expanded(child: _buildBody()),
+            _buildComposer(),
+          ],
+        ),
       ),
     );
   }
@@ -170,7 +178,7 @@ class _JioChatPageState extends State<JioChatPage> {
       );
     }
     if (_messages.isEmpty) {
-      return const Center(child: Text('No messages yet. Say hi! 👋'));
+      return const Center(child: Text('No messages yet. Say hi!'));
     }
     return ListView.builder(
       controller: _scrollController,
@@ -196,7 +204,7 @@ class _JioChatPageState extends State<JioChatPage> {
           color: isMine
               ? theme.colorScheme.primary
               : theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadii.elements),
         ),
         child: Column(
           crossAxisAlignment:
@@ -219,7 +227,7 @@ class _JioChatPageState extends State<JioChatPage> {
                               padding: EdgeInsets.all(24),
                               child: CircularProgressIndicator(),
                             ),
-                  errorBuilder: (test1, test2, test3) => const Text('⚠️ image failed'),
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image),
                 ),
               ),
             if (message.hasText)
@@ -238,35 +246,33 @@ class _JioChatPageState extends State<JioChatPage> {
   }
 
   Widget _buildComposer() {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.photo_outlined),
-              onPressed: _sending ? null : _sendPhoto,
-            ),
-            Expanded(
-              child: TextField(
-                controller: _textController,
-                minLines: 1,
-                maxLines: 4,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _sendText(),
-                decoration: const InputDecoration(
-                  hintText: 'Message…',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.photo_outlined),
+            onPressed: _sending ? null : _sendPhoto,
+          ),
+          Expanded(
+            child: TextField(
+              controller: _textController,
+              minLines: 1,
+              maxLines: 4,
+              textInputAction: TextInputAction.send,
+              onSubmitted: (_) => _sendText(),
+              decoration: const InputDecoration(
+                hintText: 'Message…',
+                border: OutlineInputBorder(),
+                isDense: true,
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.send),
-              onPressed: _sending ? null : _sendText,
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.send),
+            onPressed: _sending ? null : _sendText,
+          ),
+        ],
       ),
     );
   }

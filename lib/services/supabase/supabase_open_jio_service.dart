@@ -11,7 +11,6 @@ class SupabaseOpenJioService extends OpenJioService {
   final AuthService auth;
   final SupabaseClient _client;
 
-  // `required this.auth` stores the injected AuthService in the auth field.
   SupabaseOpenJioService({required SupabaseClient client, required this.auth,})
     : _client = client;
 

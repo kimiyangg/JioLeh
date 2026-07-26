@@ -5,6 +5,7 @@ import 'package:jio_leh/models/suggested_place.dart';
 import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/services/suggested_places_service.dart';
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/widgets/app_star_rating.dart';
 
 class SuggestedPlacesSection extends StatefulWidget {
   const SuggestedPlacesSection({super.key, required this.onPlaceSelected});
@@ -130,8 +131,6 @@ class _SuggestedPlaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rating = place.avgFriendRating?.round() ?? 0;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -157,16 +156,7 @@ class _SuggestedPlaceCard extends StatelessWidget {
             ),
             const Spacer(),
             if (place.avgFriendRating != null)
-              Row(
-                children: [
-                  for (var star = 1; star <= 5; star++)
-                    Icon(
-                      star <= rating ? Icons.star : Icons.star_border,
-                      color: Colors.amber,
-                      size: 16,
-                    ),
-                ],
-              ),
+              AppStarRating(rating: place.avgFriendRating!, size: 16),
             Text(
               '${place.friendCount} friend${place.friendCount == 1 ? '' : 's'} visited',
               style: TextStyle(

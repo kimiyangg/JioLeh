@@ -15,7 +15,6 @@ class SupabaseAccountService extends AccountService {
   // Static table name for user profiles in the database
   static const _tableName = 'profiles';
 
-  // `required this.auth` stores the injected AuthService in the auth field.
   SupabaseAccountService({required SupabaseClient client, required this.auth})
     : _supabase = client;
 

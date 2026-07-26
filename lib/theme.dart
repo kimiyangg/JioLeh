@@ -43,6 +43,8 @@ class AppColors {
   static const sentimentPositive = Color(0xFF2E7D32);
   static const sentimentNegative = Color(0xFFC62828);
   static const sentimentMixed = Color(0xFF616161);
+
+  static const star = Color(0xFFFFC107);
 }
 
 class LogoColors {

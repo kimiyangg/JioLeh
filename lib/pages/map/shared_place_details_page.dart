@@ -8,6 +8,7 @@ import 'package:jio_leh/pages/map/shared_place_details_page_model.dart';
 import 'package:jio_leh/pages/map/widgets/friend_pin_card.dart';
 import 'package:jio_leh/pages/map/widgets/place_photo_strip.dart';
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/widgets/app_star_rating.dart';
 import 'package:jio_leh/widgets/tag_chip_row.dart';
 
 /// Opens the shared place details as a draggable bottom sheet
@@ -78,12 +79,6 @@ class _SharedPlaceDetailsSheetState extends State<SharedPlaceDetailsSheet> {
     super.dispose();
   }
 
-  IconData _starIconFor(int position, double rating) {
-    if (rating >= position - 0.25) return Icons.star;
-    if (rating >= position - 0.75) return Icons.star_half;
-    return Icons.star_border;
-  }
-
   Widget _buildHeader() {
     final categoryLabel = PinType.fromEmoji(widget.place.category)?.label;
 
@@ -122,12 +117,7 @@ class _SharedPlaceDetailsSheetState extends State<SharedPlaceDetailsSheet> {
           ),
         ),
         const SizedBox(width: 6),
-        for (var star = 1; star <= 5; star++)
-          Icon(
-            _starIconFor(star, average),
-            color: Colors.amber,
-            size: 20,
-          ),
+        AppStarRating(rating: average, size: 20),
         const SizedBox(width: 6),
         Text(
           '(${_model.ratingCount})',

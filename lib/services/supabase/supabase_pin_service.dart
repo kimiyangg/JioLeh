@@ -16,7 +16,6 @@ import 'package:jio_leh/services/points_service.dart';
 
 /// The real [PinService] used in production, backed by Supabase.
 class SupabasePinService extends PinService {
-  // `required this.auth` stores the injected AuthService in the auth field.
   SupabasePinService({required SupabaseClient client, required this.auth, required this.points, required this.photoTagging, required this.sentiment})
     : _supabase = client;
 

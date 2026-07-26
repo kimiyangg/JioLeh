@@ -18,6 +18,7 @@ import 'package:jio_leh/widgets/app_secondary_button.dart';
 import 'package:jio_leh/widgets/app_section_heading.dart';
 import 'package:jio_leh/widgets/app_section_label.dart';
 import 'package:jio_leh/widgets/app_selection_bar.dart';
+import 'package:jio_leh/widgets/app_star_rating.dart';
 import 'package:jio_leh/widgets/app_text_field.dart';
 
 import 'package:jio_leh/theme.dart';
@@ -590,23 +591,12 @@ class _LocationFormPageState extends State<LocationFormPage> {
 
                 const SizedBox(height: 4),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var star = 1; star <= 5; star++)
-                      IconButton(
-                        onPressed: widget.isReadOnly
-                            ? null
-                            : () => _model.setRating(star),
-                        icon: Icon(
-                          star <= _model.rating
-                              ? Icons.star
-                              : Icons.star_border,
-                          color: Colors.amber,
-                          size: 36,
-                        ),
-                      ),
-                  ],
+                Center(
+                  child: AppStarRating(
+                    rating: _model.rating.toDouble(),
+                    size: 36,
+                    onChanged: widget.isReadOnly ? null : _model.setRating,
+                  ),
                 ),
 
                 const SizedBox(height: 16),

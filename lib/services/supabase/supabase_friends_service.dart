@@ -14,7 +14,6 @@ class SupabaseFriendsService extends FriendsService {
 
   static const _tableName = 'friendships';
 
-  // `required this.auth` stores the injected AuthService in the auth field.
   SupabaseFriendsService({required SupabaseClient client, required this.auth})
     : _supabase = client;
 
