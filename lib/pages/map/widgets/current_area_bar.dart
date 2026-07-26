@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:jio_leh/theme.dart';
+
 class CurrentAreaBar extends StatelessWidget {
   const CurrentAreaBar({super.key, required this.locationName});
 
@@ -15,15 +17,9 @@ class CurrentAreaBar extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.lightSection,
             borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.white,
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            boxShadow: AppShadows.field,
           ),
           child: Row(
             children: [
@@ -39,7 +35,7 @@ class CurrentAreaBar extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: AppTextSizes.subtitle,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
