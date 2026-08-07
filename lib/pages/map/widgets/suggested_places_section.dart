@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
 import 'package:jio_leh/models/suggested_place.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/services/suggested_places_service.dart';
 import 'package:jio_leh/theme.dart';
 
@@ -73,7 +72,7 @@ class _SuggestedPlacesSectionState extends State<SuggestedPlacesSection> {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 48),
-            child: Center(child: BrandLoadingAnimation.compact()),
+            child: Center(child: CircularProgressIndicator()),
           );
         }
         if (snapshot.hasError) {

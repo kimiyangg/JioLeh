@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:jio_leh/pages/auth/gate/loading_intro_gate.dart';
 
 import 'package:jio_leh/pages/auth/login_page.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/pages/home/home_page.dart';
 import 'package:jio_leh/pages/onboarding/onboarding_page.dart';
 
@@ -32,7 +30,6 @@ class AuthGate extends StatefulWidget {
 class _AuthGateState extends State<AuthGate> {
   late final AuthGateModel _model;
   final _linkHolder = ProfileLinkHolder();
-  final _introGate = LoadingIntroGate();
 
   late final AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSub;
@@ -64,18 +61,12 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   void _onModelChange() {
-    if (_model.screen == AuthGateScreen.loading) _introGate.reset();
     setState(() {}); // redraw for the new screen
     if (_model.screen == AuthGateScreen.map) {
       // We just became ready — open a profile link if one was waiting.
       final id = _linkHolder.takeSavedLink();
       if (id != null) _openProfile(id);
     }
-  }
-
-  void _onIntroComplete() {
-    if (!mounted) return;
-    setState(_introGate.completed);
   }
 
   void _onLink(Uri uri) {
@@ -104,14 +95,12 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    final displayedScreen = _introGate.resolve(_model.screen);
-    
+    final displayedScreen = _model.screen;
+
     if (displayedScreen == AuthGateScreen.loading) {
-      return Scaffold(
+      return const Scaffold(
         backgroundColor: AppColors.lightBackground,
-        body: Center(
-          child: BrandLoadingAnimation(onIntroComplete: _onIntroComplete),
-        ),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 

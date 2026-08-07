@@ -5,7 +5,6 @@ import 'package:jio_leh/models/nearby_place.dart';
 import 'package:jio_leh/models/open_jio_event.dart';
 import 'package:jio_leh/models/place.dart';
 import 'package:jio_leh/models/user_friend.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/services/location_service.dart';
 import 'package:jio_leh/services/open_jio_service.dart';
 import 'package:jio_leh/pages/invitations/open_jio_form_page_model.dart';
@@ -321,7 +320,7 @@ class _OpenJioFormPageState extends State<OpenJioFormPage> {
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
                         return const Center(
-                          child: BrandLoadingAnimation.compact(),
+                          child: CircularProgressIndicator(),
                         );
                       }
 

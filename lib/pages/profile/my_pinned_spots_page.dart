@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/pages/profile/my_pinned_spots_page_model.dart';
 import 'package:jio_leh/pages/profile/widgets/pinned_spot_card.dart';
 import 'package:jio_leh/theme.dart';
@@ -49,7 +48,7 @@ class _MyPinnedSpotsPageState extends State<MyPinnedSpotsPage> {
 
   Widget _buildBody() {
     if (_model.isLoading) {
-      return const Center(child: BrandLoadingAnimation());
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_model.error != null) {

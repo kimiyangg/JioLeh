@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/pages/profile/models/pinned_spot_entry.dart';
 import 'package:jio_leh/pages/profile/my_pinned_spots_page.dart';
 import 'package:jio_leh/pages/profile/widgets/pinned_spot_card.dart';
@@ -82,7 +81,7 @@ class _PinnedSpotsSectionState extends State<PinnedSpotsSection> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: BrandLoadingAnimation.compact());
+          return const Center(child: CircularProgressIndicator());
         }
 
         if (snapshot.hasError) {

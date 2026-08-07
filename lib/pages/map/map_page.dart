@@ -20,7 +20,6 @@ import 'package:jio_leh/pages/map/renders/map_fog.dart';
 import 'package:jio_leh/pages/map/models/fog_tile.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/theme.dart';
 import 'package:jio_leh/pages/map/map_page_model.dart';
 
@@ -264,7 +263,7 @@ class _MapPageState extends State<MapPage> {
     if (_model.isLoadingLocation) {
       return const Scaffold(
         backgroundColor: AppColors.lightBackground,
-        body: Center(child: BrandLoadingAnimation()),
+        body: Center(child: CircularProgressIndicator()),
       );
     }
 

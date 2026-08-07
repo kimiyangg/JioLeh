@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/pages/friends/friends_page_model.dart';
 import "package:jio_leh/theme.dart";
@@ -135,7 +134,7 @@ class _FriendsPageState extends State<FriendsPage> {
 
   Widget _buildBody() {
     if (_model.isLoading) {
-      return const Center(child: BrandLoadingAnimation.compact());
+      return const Center(child: CircularProgressIndicator());
     }
     if (_model.error != null) {
       return Center(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
 import 'package:jio_leh/models/place.dart';
-import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/pages/map/models/pin_type.dart';
 import 'package:jio_leh/pages/map/shared_place_details_page_model.dart';
 import 'package:jio_leh/pages/map/widgets/friend_pin_card.dart';
@@ -148,7 +147,7 @@ class _SharedPlaceDetailsSheetState extends State<SharedPlaceDetailsSheet> {
       return [
         SizedBox(
           height: statusHeight,
-          child: const Center(child: BrandLoadingAnimation.compact()),
+          child: const Center(child: CircularProgressIndicator()),
         ),
       ];
     }
