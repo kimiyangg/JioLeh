@@ -120,7 +120,7 @@ class SupabasePinService extends PinService {
               .update({'ai_tags': allTags.toList()})
               .eq('id', pinId);
         } catch (_) {
-          // Tags are enrichment, not critical — the pin itself already saved.
+          // Tags are enrichment, not critical; the pin itself already saved.
         }
       }
 
@@ -137,7 +137,7 @@ class SupabasePinService extends PinService {
                 })
                 .eq('id', pinId);
           } catch (_) {
-            // Sentiment is enrichment, not critical — the pin itself already saved.
+            // Sentiment is enrichment, not critical; the pin itself already saved.
           }
         }
       }
@@ -337,7 +337,7 @@ class SupabasePinService extends PinService {
     }
   }
 
-    // Points are a bonus, not a critical path — award best-effort so a
+    // Points are a bonus, not a critical path, so award best-effort so a
   // points-write hiccup never fails an otherwise-successful pin save.
   Future<void> _awardPinPoints(String pinId, int photoCount) async {
     try {
@@ -353,7 +353,7 @@ class SupabasePinService extends PinService {
         );
       }
     } catch (_) {
-      // Ignore — the pin itself already saved successfully.
+      // Ignore: the pin itself already saved successfully.
     }
   }
 

@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:jio_leh/services/auth_service.dart';
 
-/// A pretend AuthService for tests. No internet — everything is in memory and
+/// A pretend AuthService for tests. No internet; everything is in memory and
 /// you control it from the test.
 class FakeAuthService extends AuthService {
   FakeAuthService({

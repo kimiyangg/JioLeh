@@ -10,7 +10,7 @@ import 'package:jio_leh/services/suggested_places_service.dart';
 ///
 /// [_score] is a hand-picked formula for now. Once `suggested_place_impressions`
 /// has a few weeks of real click/save data, retrain offline and swap the
-/// constants below for the learned logistic-regression weights — nothing
+/// constants below for the learned logistic-regression weights. Nothing
 /// else in this class needs to change.
 class SupabaseSuggestedPlacesService extends SuggestedPlacesService {
   SupabaseSuggestedPlacesService({

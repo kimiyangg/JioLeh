@@ -8,10 +8,10 @@ import 'package:jio_leh/pages/friends/widgets/friend_tile.dart';
 
 // The Requests tab body, split into two sections: incoming requests the user
 // can accept/reject, and outgoing requests they've sent that are still pending.
-// A dumb widget — the page loads the data and handles the actions.
+// A dumb widget: the page loads the data and handles the actions.
 class RequestsTab extends StatelessWidget {
-  final List<UserFriend> requests; // incoming, pending — awaiting my response
-  final List<UserFriend> sent; // outgoing, pending — awaiting their response
+  final List<UserFriend> requests; // incoming, pending, awaiting my response
+  final List<UserFriend> sent; // outgoing, pending, awaiting their response
   final void Function(UserProfile) onAccept;
   final void Function(UserProfile) onReject;
 

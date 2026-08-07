@@ -6,7 +6,7 @@ import 'package:jio_leh/util/birthday.dart';
 import 'package:jio_leh/widgets/app_avatar.dart';
 import 'package:jio_leh/widgets/app_secondary_button.dart';
 
-/// Organism — the profile card: avatar + name/username, bio, birthday, and
+/// Organism: the profile card: avatar + name/username, bio, birthday, and
 /// either the owner actions (Edit / Share) or the Add-Friend button.
 ///
 /// A dumb widget: it takes the [profile] and callbacks; the page owns the state

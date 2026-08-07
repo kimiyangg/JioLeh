@@ -63,7 +63,7 @@ class _AuthGateState extends State<AuthGate> {
   void _onModelChange() {
     setState(() {}); // redraw for the new screen
     if (_model.screen == AuthGateScreen.map) {
-      // We just became ready — open a profile link if one was waiting.
+      // We just became ready, so open a profile link if one was waiting.
       final id = _linkHolder.takeSavedLink();
       if (id != null) _openProfile(id);
     }

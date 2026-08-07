@@ -6,7 +6,7 @@ import 'package:jio_leh/models/user_profile.dart';
 /// so the real Supabase service can be swapped for a fake in tests.
 /// Write a sibling class if a new backend is needed in the future.
 abstract class AccountService {
-  /// Whether the current user has a profile row — i.e. whether they have
+  /// Whether the current user has a profile row, i.e. whether they have
   /// completed onboarding.
   Future<bool> profileExists();
 

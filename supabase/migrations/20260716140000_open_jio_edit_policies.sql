@@ -1,6 +1,5 @@
--- Policies needed for hosts to edit their jios:
--- 1. Owners can update their own event rows (no UPDATE policy existed at all).
--- 2. Senders can remove invitees' status rows when un-inviting during an edit.
+-- Editing a jio needs an UPDATE policy on events (there was none) and a DELETE
+-- policy on statuses for un-inviting.
 
 CREATE POLICY "Users can update own events" ON open_jio_events
   FOR UPDATE USING (auth.uid() = user_id)

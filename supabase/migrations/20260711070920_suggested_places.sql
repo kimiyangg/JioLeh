@@ -1,7 +1,6 @@
--- Aggregates each candidate place's friend signals for the current user:
--- how many friends pinned it, their average rating, how long ago the most
--- recent friend visited, and whether it matches the categories the user
--- pins most. Excludes places the user already pinned themselves.
+-- Aggregates the friend signals behind a suggestion: friend count, average
+-- friend rating, recency, and whether the category matches what the user pins
+-- most. Places the user already pinned are excluded.
 create or replace function public.get_friend_recommended_places(p_user_id uuid)
 returns table (
   place_id uuid,
@@ -67,9 +66,8 @@ $$;
 
 grant execute on function public.get_friend_recommended_places(uuid) to authenticated;
 
--- Snapshots the feature values shown to a user at suggestion time, plus
--- whether they engaged. This table is the training set for the offline
--- model — no joins needed at export time.
+-- Snapshots the features shown at suggestion time plus whether the user
+-- engaged, so the offline model can train straight off this table.
 create table public.suggested_place_impressions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,

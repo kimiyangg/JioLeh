@@ -1,7 +1,5 @@
--- Let any invitee of an event see every invitee's status for that event
--- (not just their own), so the app can show "who's going" on a jio card.
--- Superseded by is_invited_to_open_jio: if you're invited to the event at
--- all, you can see the full status list for it.
+-- Widens the policy from own-status-only to every status on an event you were
+-- invited to, so a jio card can show who is going.
 
 DROP POLICY "Invitees can see their statuses" ON open_jio_invite_statuses;
 

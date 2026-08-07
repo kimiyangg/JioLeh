@@ -66,7 +66,7 @@ class SupabaseFriendsService extends FriendsService {
           FriendInsertAction.alreadyExists) {
         throw const FriendAlreadyExists();
       }
-      // Any other PostgrestException is unexpected — rethrow for the caller.
+      // Any other PostgrestException is unexpected, so rethrow for the caller.
       rethrow;
     }
   }

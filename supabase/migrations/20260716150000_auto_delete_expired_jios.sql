@@ -1,6 +1,5 @@
--- Auto-delete jios 24 hours after their event time. Runs hourly as the
--- postgres role (table owner, so RLS does not block it); ON DELETE CASCADE
--- clears invite statuses and chat messages with the event.
+-- Deletes jios 24 hours past their event time. Runs hourly as postgres, which
+-- owns the table and so bypasses RLS; cascades clear statuses and messages.
 
 create extension if not exists pg_cron;
 

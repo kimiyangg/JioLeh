@@ -84,7 +84,7 @@ class SupabaseJioChatService extends JioChatService {
   }
 
   /// Uploads [photo] to chat-photos under the event's folder and returns its
-  /// storage path (NOT a URL — we store the path and build the URL on read).
+  /// storage path (NOT a URL; we store the path and build the URL on read).
   Future<String> _uploadPhoto(String eventId, XFile photo) async {
     final extension = photo.path.split('.').last.toLowerCase();
     final fileName = '${DateTime.now().millisecondsSinceEpoch}.$extension';

@@ -1,7 +1,5 @@
--- When a new user signs up, create their profile row.
--- Give them a random 8-character username (letters + numbers),
--- unless they chose their own username during sign up.
-
+-- Creates the profile row on sign up, with a random 8-character username
+-- unless the user chose one themselves.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -13,7 +11,6 @@ declare
   i       int;
 begin
   loop
-    -- Build a random 8-character code, one character at a time.
     code := '';
     for i in 1..8 loop
       code := code || substr(letters, floor(random() * length(letters))::int + 1, 1);
@@ -26,12 +23,11 @@ begin
         coalesce(new.raw_user_meta_data->>'username', code),
         new.raw_user_meta_data->>'display_name'
       );
-      return new;  -- insert worked, we are done
+      return new;
 
     exception when unique_violation then
-      -- The username was already taken.
-      -- If the user picked it themselves, report the error.
-      -- Otherwise, loop again and try a different random code.
+      -- A user-chosen username that clashes is an error; a generated one
+      -- just gets retried.
       if new.raw_user_meta_data->>'username' is not null then
         raise;
       end if;

@@ -6,7 +6,7 @@ import 'package:jio_leh/pages/friends/widgets/leaderboard_row.dart';
 import 'package:jio_leh/theme.dart';
 
 // The Leaderboard tab body: already-loaded, already-sorted entries. A dumb
-// widget — the page fetches the data and passes it in (same shape as
+// widget: the page fetches the data and passes it in (same shape as
 // FriendsTab / RequestsTab).
 class LeaderboardTab extends StatelessWidget {
   final List<LeaderboardEntry> entries;

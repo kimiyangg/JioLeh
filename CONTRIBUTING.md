@@ -1,8 +1,7 @@
 # Contributing Guide
 
 Thanks for contributing to JioLeh! This guide is the workflow hub for the
-project. Detailed reference material lives in `docs/` so this file stays easy
-to scan.
+project.
 
 ## Project Basics
 
@@ -24,19 +23,6 @@ Useful paths:
 | `test/` | Flutter tests |
 | `supabase/` | Supabase CLI config and versioned schema migrations |
 | `.github/workflows/` | Continuous Integration, build validation, and release workflows |
-| `docs/` | Detailed project references |
-
-## Reference Docs
-
-| Document | What it covers |
-|---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | App layers, the service contract/impl/fake pattern, frontend (Atomic Design + MVVM), and folder structure, with diagrams |
-| [`docs/CODE_STYLE.md`](docs/CODE_STYLE.md) | Dart, Flutter, naming, structure, testing, and documentation style |
-| [`docs/DATABASE.md`](docs/DATABASE.md) | Supabase schema, Row-Level Security, storage, and migration workflow |
-| [`docs/DEMO_COMMUNITY.md`](docs/DEMO_COMMUNITY.md) | The opt-in demo community: seeded bots, enrolment, and maintenance |
-| [`docs/RELEASE.md`](docs/RELEASE.md) | Version tags, Android release, iOS release, and release secrets |
-| [`docs/SWE_principles_and_practices.md`](docs/SWE_principles_and_practices.md) | Software engineering study/reference notes |
-| [`docs/UI_UX_PRINCIPLES.md`](docs/UI_UX_PRINCIPLES.md) | Usability, accessibility, and review principles for user interface changes |
 
 ## Local Setup
 
@@ -231,5 +217,5 @@ builds, release configuration, native code, dependencies, or environment setup.
 5. Push branch:         git push origin feat/...
 6. Open PR:             target main
 7. Merge PR:            after review and green CI
-8. Release:             see docs/RELEASE.md
+8. Release:             push a v*.*.* tag to trigger the release workflows
 ```

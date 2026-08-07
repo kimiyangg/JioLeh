@@ -9,7 +9,7 @@ class AppSelectionItem {
   const AppSelectionItem({required this.label, this.badgeCount = 0});
 }
 
-// A pill-style segmented selector: a row of [items], one selected at a time. Controlled like [AppBottomNav] — holds no state; the parent passes [selectedIndex] in and is told of taps via [onChanged].
+// A pill-style segmented selector: a row of [items], one selected at a time. Controlled like [AppBottomNav]: holds no state; the parent passes [selectedIndex] in and is told of taps via [onChanged].
 class AppSelectionBar extends StatelessWidget {
   final List<AppSelectionItem> items;
   final int selectedIndex;

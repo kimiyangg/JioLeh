@@ -4,7 +4,7 @@ import 'package:jio_leh/models/open_jio_event.dart';
 import 'package:jio_leh/pages/invitations/widgets/jio_card_content.dart';
 import 'package:jio_leh/theme.dart';
 
-/// Organism — a card for a pending invite, with Accept and Decline actions.
+/// Organism: a card for a pending invite, with Accept and Decline actions.
 class ReceivedEventCard extends StatelessWidget {
   const ReceivedEventCard({
     super.key,

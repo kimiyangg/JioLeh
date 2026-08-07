@@ -129,7 +129,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     } on UsernameTaken {
       if (mounted) {
         context.showAppSnackBar(
-          'That username is taken — try another.',
+          'That username is taken. Try another.',
           kind: SnackBarKind.error,
         );
       }

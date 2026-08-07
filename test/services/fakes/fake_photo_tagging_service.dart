@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:jio_leh/services/photo_tagging_service.dart';
 
-/// A pretend PhotoTaggingService for tests. No network — set [tagsToReturn]
+/// A pretend PhotoTaggingService for tests. No network; set [tagsToReturn]
 /// from your test to control what tagPhoto() returns.
 class FakePhotoTaggingService extends PhotoTaggingService {
   FakePhotoTaggingService({

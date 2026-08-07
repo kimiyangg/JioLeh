@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:jio_leh/theme.dart';
 
-// Atom — the app's circular avatar. The caller resolves the [image] provider (Network/File); this owns the shape, size, background colour, and fallback icon. Pass [onTap] to make it tappable (e.g. a photo picker).
+// Atom: the app's circular avatar. The caller resolves the [image] provider (Network/File); this owns the shape, size, background colour, and fallback icon. Pass [onTap] to make it tappable (e.g. a photo picker).
 class AppAvatar extends StatelessWidget {
   final double radius;
   final ImageProvider? image;

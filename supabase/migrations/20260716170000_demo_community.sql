@@ -18,15 +18,10 @@ create policy "Users can see their demo enrolment"
   on public.demo_community_enrolments for select to authenticated
   using (user_id = auth.uid());
 
--- Before using this function, create three normal Auth users for the demo
--- personas, complete their profiles, then register their profile IDs:
--- insert into public.demo_community_bots (profile_id, display_order) values
---   ('<first-demo-profile-id>', 1),
---   ('<second-demo-profile-id>', 2),
---   ('<third-demo-profile-id>', 3);
---
--- The enrolment row makes this function idempotent: a tester can never receive
--- duplicate friendships, pins, events, or messages by tapping the option twice.
+-- Requires three demo personas registered in demo_community_bots first (create
+-- the Auth users, complete their profiles, then insert their profile IDs with
+-- display_order 1 to 3). The enrolment row keeps this idempotent, so tapping
+-- the option twice cannot duplicate the seeded content.
 create or replace function public.join_demo_community()
 returns void
 language plpgsql

@@ -1,6 +1,6 @@
 /// One message in an Open Jio group chat.
 ///
-/// A message always has either [content] (text) or [imageUrl] (a photo) — the
+/// A message always has either [content] (text) or [imageUrl] (a photo); the
 /// database guarantees it can't have neither.
 class JioChatMessage {
   const JioChatMessage({

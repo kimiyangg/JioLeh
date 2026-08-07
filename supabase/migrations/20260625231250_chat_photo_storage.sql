@@ -1,5 +1,4 @@
--- Any signed-in user may upload into the chat-photos bucket.
--- (Reads are already public because the bucket is public.)
+-- Upload only. Reads need no policy because the bucket is public.
 create policy "Authenticated users can upload chat photos"
   on storage.objects
   for insert

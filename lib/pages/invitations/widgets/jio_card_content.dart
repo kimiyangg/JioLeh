@@ -10,7 +10,7 @@ import 'package:jio_leh/util/datetime_format.dart';
 import 'package:jio_leh/widgets/app_avatar.dart';
 import 'package:jio_leh/widgets/app_snack_bar.dart';
 
-// Organism — the shared body of a jio card: sender header, time pill, caption,
+// Organism: the shared body of a jio card: sender header, time pill, caption,
 // place preview, and the going row. [actions] is the trailing slot (Chat pill
 // for YourJioCard, Accept/Decline for ReceivedEventCard); [menu] is the
 // optional three-dots overflow menu in the header corner.

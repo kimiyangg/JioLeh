@@ -1,9 +1,6 @@
 -- Tighten who can change a friendship, and what they can change it to.
-
-
-
 revoke update on table public.friendships from authenticated;
--- anon has no update policy today, so this is defence in depth rather than a fix.
+-- Defence in depth: anon has no update policy today.
 revoke update on table public.friendships from anon;
 grant update (status) on table public.friendships to authenticated;
 

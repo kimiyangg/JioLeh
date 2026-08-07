@@ -98,7 +98,7 @@ class AppNavBar {
 }
 
 // Pill-style segmented selector ([AppSelectionBar]) dimensions. Named AppSelBar
-// so it doesn't clash with the widget class — the same way AppNavBar pairs with
+// so it doesn't clash with the widget class, the same way AppNavBar pairs with
 // the AppBottomNav widget.
 class AppSelBar {
   static const segmentPadH = 18.0; // bubble horizontal padding

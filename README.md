@@ -194,10 +194,8 @@ integration, and release workflows.
 | `test/` | Flutter tests, including in-memory service fakes |
 | `supabase/migrations/` | Versioned database schema (Supabase CLI) |
 | `.github/workflows/` | CI and release workflows |
-| `docs/` | Code style, database, release, and software engineering references |
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks, branch naming, pull
-request workflow, and Continuous Integration behavior. Detailed references live
-under `docs/`.
+request workflow, and Continuous Integration behavior.

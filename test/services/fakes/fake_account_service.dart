@@ -3,7 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:jio_leh/services/account_service.dart';
 import 'package:jio_leh/models/user_profile.dart';
 
-/// A pretend AccountService for tests. No network — you set the fields from
+/// A pretend AccountService for tests. No network; you set the fields from
 /// your test to control what each method returns.
 class FakeAccountService extends AccountService {
   FakeAccountService({

@@ -5,7 +5,7 @@ import 'package:jio_leh/routing/app_routing.dart';
 import 'package:jio_leh/theme.dart';
 import 'package:jio_leh/pages/friends/widgets/friend_tile.dart';
 
-// The Friends tab body: the current user's accepted friends. A dumb widget — the page loads the data and passes the [friends] in.
+// The Friends tab body: the current user's accepted friends. A dumb widget: the page loads the data and passes the [friends] in.
 class FriendsTab extends StatelessWidget {
   final List<UserFriend> friends;
 

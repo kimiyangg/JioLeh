@@ -25,7 +25,7 @@ abstract class AuthService {
   /// Signs the current user out.
   Future<void> signOut();
 
-  // Derived helpers — shared by every implementation, so they live here once.
+  // Derived helpers, shared by every implementation, so they live here once.
   /// The signed-in user's email, or null if no one is signed in.
   String? getCurrentUserEmail() => getCurrentUser()?.email;
 

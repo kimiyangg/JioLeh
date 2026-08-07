@@ -201,8 +201,8 @@ class LocationFormPageModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Returns the built result, or null if validation failed (no visibility chosen) — caller should show a snackbar.
-  /// Rethrows if [onSave] throws — caller should catch and show a snackbar.
+  /// Returns the built result, or null if validation failed (no visibility chosen); caller should show a snackbar.
+  /// Rethrows if [onSave] throws; caller should catch and show a snackbar.
   Future<LocationFormResult?> save({
     required String formalName,
     required String name,

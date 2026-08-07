@@ -1,7 +1,6 @@
--- One row per grid cell a user has physically visited. The cell is a fixed
--- fraction of a degree wide (computed app-side), stored as integer tile
--- coordinates. Visiting a cell is a permanent fact: rows are inserted, never
--- updated or deleted, so there is no update/delete policy.
+-- One row per grid cell a user has visited, as integer tile coordinates
+-- computed app-side. A visit is permanent, so there is no update or delete
+-- policy below.
 create table public.explored_tiles (
   user_id     uuid        not null references public.profiles(id) on delete cascade,
   tile_x      integer     not null,

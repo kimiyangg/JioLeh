@@ -12,7 +12,7 @@ class UsernameRule {
   static const maxLength = 15;
   static const _charClass = '[a-z0-9]';
 
-  /// The characters an auto-generated username is built from — the explicit
+  /// The characters an auto-generated username is built from, the explicit
   /// form of [_charClass], kept beside it so the two can't drift.
   static const _alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
 

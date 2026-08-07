@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:jio_leh/theme.dart';
 
-/// A secondary action button — shorter and with smaller text than
+/// A secondary action button, shorter and with smaller text than
 /// [AppPrimaryButton], for paired or inline actions like Edit + Share.
 ///
 /// Width is decided by the parent (wrap in an [Expanded] or [SizedBox]); the

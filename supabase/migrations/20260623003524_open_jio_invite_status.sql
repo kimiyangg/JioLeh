@@ -1,8 +1,7 @@
--- Allow invited users to read events they were invited to
 CREATE POLICY "Invited users can see events" ON open_jio_events
   FOR SELECT USING (auth.uid()::text = ANY(invited_friend_ids));
 
--- Tracks per-invitee accept/decline status for each event
+-- One accept/decline row per invitee per event.
 CREATE TABLE open_jio_invite_statuses (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   event_id UUID NOT NULL REFERENCES open_jio_events(id) ON DELETE CASCADE,
