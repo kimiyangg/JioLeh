@@ -8,7 +8,7 @@
 class SupportContact {
   const SupportContact._();
 
-  static const email = 'support@jioleh.app';
+  static const email = 'kimiyang951116@gmail.com';
 
   /// How long the app promises to act on a report, shown to users.
   static const responseWindow = '24 hours';
