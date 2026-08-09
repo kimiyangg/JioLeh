@@ -42,6 +42,14 @@ abstract class AccountService {
 
   /// Retrieves a user profile by its unique ID. Returns null if none is found.
   Future<UserProfile?> getProfileById(String userId);
+
+  /// Permanently deletes the current user's account: their profile, pins,
+  /// reviews, photos, OpenJios, chat messages, friendships and points, and the
+  /// sign-in account itself. There is no undo and no grace period.
+  ///
+  /// The caller is signed out afterwards, so the session that just lost its
+  /// user cannot keep making requests.
+  Future<void> deleteAccount();
 }
 
 /// Base class for all account-related exceptions

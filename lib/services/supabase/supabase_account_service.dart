@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -185,6 +186,64 @@ class SupabaseAccountService extends AccountService {
         .maybeSingle();
 
     return row == null ? null : UserProfile.fromMap(row);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final userId = auth.getCurrentUserId();
+
+    // Storage files have to go while the user's own storage policies still
+    // apply — once the account is gone, nothing can authorise removing them.
+    await _removeUploadedFiles(userId);
+
+    // One transaction on the server clears every row the user owns and the
+    // sign-in account itself. See the `delete_own_account` migration.
+    await _supabase.rpc('delete_own_account');
+
+    // The session now points at a user that no longer exists, so end it before
+    // anything else tries to use it.
+    await auth.signOut();
+  }
+
+  /// Removes the user's pin photos and profile photo from storage.
+  ///
+  /// Best-effort: a storage failure must not leave a user unable to delete
+  /// their account, and `delete_own_account` clears any leftover object rows.
+  /// Chat photos are not removed here because `chat-photos` has no delete
+  /// policy for ordinary users; the migration unlinks those rows instead.
+  Future<void> _removeUploadedFiles(String userId) async {
+    try {
+      final pins = await _supabase
+          .from('user_pins')
+          .select('photo_paths')
+          .eq('user_id', userId);
+
+      final pinPhotoPaths = pins
+          .expand((row) => (row['photo_paths'] as List<dynamic>?) ?? const [])
+          .map((path) => path.toString())
+          .toList();
+
+      if (pinPhotoPaths.isNotEmpty) {
+        await _supabase.storage.from('pin-photos').remove(pinPhotoPaths);
+      }
+
+      // Avatars are stored as `<userId>/avatar.<extension>`, and the extension
+      // follows whatever the user last uploaded, so list the folder instead of
+      // guessing the file name.
+      final avatarFiles = await _supabase.storage
+          .from('profile-photos')
+          .list(path: userId);
+
+      if (avatarFiles.isNotEmpty) {
+        await _supabase.storage
+            .from('profile-photos')
+            .remove(avatarFiles.map((file) => '$userId/${file.name}').toList());
+      }
+    } catch (e) {
+      // Swallowed on purpose: the account delete below is the part that must
+      // not be blocked. Orphaned objects are unlinked server-side.
+      debugPrint('SupabaseAccountService._removeUploadedFiles: $e');
+    }
   }
 }
 

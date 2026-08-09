@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:jio_leh/pages/profile/community_guidelines_page.dart';
 import 'package:jio_leh/theme.dart';
 import 'package:jio_leh/widgets/app_primary_button.dart';
 
@@ -97,9 +98,18 @@ class _TermsTextState extends State<_TermsText> {
       mode: LaunchMode.inAppBrowserView,
     );
 
+  // Signing in is where the user agrees to the zero-tolerance rule on
+  // objectionable content, so the guidelines have to be readable from here.
+  late final TapGestureRecognizer _guidelinesRecognizer = TapGestureRecognizer()
+    ..onTap = () {
+      if (!mounted) return;
+      Navigator.of(context).push(CommunityGuidelinesPage.route());
+    };
+
   @override
   void dispose() {
     _privacyRecognizer.dispose();
+    _guidelinesRecognizer.dispose();
     super.dispose();
   }
 
@@ -125,6 +135,17 @@ class _TermsTextState extends State<_TermsText> {
               decoration: TextDecoration.underline,
             ),
             recognizer: _privacyRecognizer,
+          ),
+          const TextSpan(text: " and "),
+          TextSpan(
+            text: "Community Guidelines",
+            style: TextStyle(
+              color: AppColors.authBodyText,
+              fontSize: termsSize,
+              fontWeight: FontWeight.w500,
+              decoration: TextDecoration.underline,
+            ),
+            recognizer: _guidelinesRecognizer,
           ),
         ],
       ),

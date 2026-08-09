@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:jio_leh/models/content_report.dart';
 import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/services/account_service.dart';
 import 'package:jio_leh/services/auth_service.dart';
 import 'package:jio_leh/services/friends_service.dart';
+import 'package:jio_leh/services/moderation_service.dart';
 
 /// Presentation state and logic for [ProfilePage].
 ///
@@ -14,12 +16,14 @@ class ProfilePageModel extends ChangeNotifier {
     required this.account,
     required this.friends,
     required this.auth,
+    required this.moderation,
     this.userId,
   });
 
   final AccountService account;
   final FriendsService friends;
   final AuthService auth;
+  final ModerationService moderation;
   final String? userId;
 
   UserProfile? _profile;
@@ -129,6 +133,55 @@ class ProfilePageModel extends ChangeNotifier {
   void replaceProfile(UserProfile updatedProfile) {
     _profile = updatedProfile;
     notifyListeners();
+  }
+
+  /// Reports the profile being viewed. Returns the outcome so the page can say
+  /// what happened; a repeat report is not treated as a failure.
+  Future<ModerationActionResult> reportProfile({
+    required ReportReason reason,
+    String? details,
+  }) async {
+    final reported = _profile;
+    if (reported == null || isOwnProfile) {
+      return ModerationActionResult.failure;
+    }
+
+    try {
+      await moderation.reportContent(
+        contentType: ReportedContentType.profile,
+        contentId: reported.id,
+        contentOwnerId: reported.id,
+        reason: reason,
+        details: details,
+      );
+      return ModerationActionResult.done;
+    } on AlreadyReported {
+      return ModerationActionResult.alreadyReported;
+    } catch (e, st) {
+      debugPrint('ProfilePageModel.reportProfile: $e\n$st');
+      return ModerationActionResult.failure;
+    }
+  }
+
+  /// Blocks the user being viewed, so neither account sees the other's content.
+  Future<ModerationActionResult> blockProfile() async {
+    final blocked = _profile;
+    if (blocked == null || isOwnProfile) return ModerationActionResult.failure;
+
+    try {
+      await moderation.blockUser(blocked.id);
+
+      // A blocked user is no longer a friend as far as the app shows it, so
+      // drop the friend state that the buttons read.
+      if (!_disposed) {
+        _isAlreadyFriend = false;
+        notifyListeners();
+      }
+      return ModerationActionResult.done;
+    } catch (e, st) {
+      debugPrint('ProfilePageModel.blockProfile: $e\n$st');
+      return ModerationActionResult.failure;
+    }
   }
 
   Future<void> signOut() => auth.signOut();

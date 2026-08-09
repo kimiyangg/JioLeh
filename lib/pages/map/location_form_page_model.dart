@@ -3,6 +3,7 @@ import 'package:jio_leh/models/nearby_place.dart';
 import 'package:jio_leh/models/place.dart';
 import 'package:jio_leh/pages/map/models/location_form_result.dart';
 import 'package:jio_leh/pages/map/models/pin_type.dart';
+import 'package:jio_leh/util/content_filter.dart';
 import 'package:jio_leh/services/pin_service.dart';
 import 'package:jio_leh/services/place_service.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,7 +35,6 @@ class LocationFormPageModel extends ChangeNotifier {
   // when _lockedCategory is null, it means its free to choose and not determined
   String? _lockedCategory;
   bool get isTypeLocked => _lockedCategory != null;
-
 
   late int _rating;
   int get rating => _rating;
@@ -70,9 +70,13 @@ class LocationFormPageModel extends ChangeNotifier {
   NearbyPlace? get selectedNearbyPlace => _selectedNearbyPlace;
 
   double? get markerLatitude =>
-      _selectedNearbyPlace?.latitude ?? _selectedExistingPlace?.latitude ?? latitude;
+      _selectedNearbyPlace?.latitude ??
+      _selectedExistingPlace?.latitude ??
+      latitude;
   double? get markerLongitude =>
-      _selectedNearbyPlace?.longitude ?? _selectedExistingPlace?.longitude ?? longitude;
+      _selectedNearbyPlace?.longitude ??
+      _selectedExistingPlace?.longitude ??
+      longitude;
 
   bool _isEnteringManually = false;
   bool get isEnteringManually => _isEnteringManually;
@@ -199,6 +203,20 @@ class LocationFormPageModel extends ChangeNotifier {
     _existingPlacesFetched = true;
     _loadingExistingPlaces = false;
     notifyListeners();
+  }
+
+  /// Names the first field whose text breaks the community guidelines, or null
+  /// when everything the user typed is fine.
+  ///
+  /// Screening happens before the pin is saved, so objectionable text never
+  /// reaches other users — the reporting flow is the backstop, not the filter.
+  static String? offensiveField({
+    required String name,
+    required String review,
+  }) {
+    if (!ContentFilter.check(name).isAllowed) return 'place name';
+    if (!ContentFilter.check(review).isAllowed) return 'review';
+    return null;
   }
 
   /// Returns the built result, or null if validation failed (no visibility chosen) — caller should show a snackbar.

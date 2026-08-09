@@ -7,6 +7,7 @@ import 'package:jio_leh/services/friends_service.dart';
 import 'package:jio_leh/services/geocoding_service.dart';
 import 'package:jio_leh/services/jio_chat_service.dart';
 import 'package:jio_leh/services/location_service.dart';
+import 'package:jio_leh/services/moderation_service.dart';
 import 'package:jio_leh/services/open_jio_service.dart';
 import 'package:jio_leh/services/points_service.dart';
 import 'package:jio_leh/services/pin_service.dart';
@@ -35,11 +36,12 @@ class ServiceProvider extends InheritedWidget {
     GeocodingService? geocoding,
     PlaceService? places,
     FriendsService? friends,
+    ModerationService? moderation,
     OpenJioService? openJio,
     JioChatService? jioChat,
     PointsService? points,
     SuggestedPlacesService? suggestedPlaces,
-  
+
     required super.child,
   }) : _auth = auth,
        _account = account,
@@ -51,6 +53,7 @@ class ServiceProvider extends InheritedWidget {
        _geocoding = geocoding,
        _places = places,
        _friends = friends,
+       _moderation = moderation,
        _openJio = openJio,
        _jioChat = jioChat,
        _points = points,
@@ -64,25 +67,29 @@ class ServiceProvider extends InheritedWidget {
   final GeocodingService? _geocoding;
   final PlaceService? _places;
   final FriendsService? _friends;
+  final ModerationService? _moderation;
   final OpenJioService? _openJio;
   final JioChatService? _jioChat;
   final PointsService? _points;
   final PhotoTaggingService? _photoTagging;
   final SentimentService? _sentiment;
   final SuggestedPlacesService? _suggestedPlaces;
-  
+
   AuthService get auth => _auth ?? Services.auth;
   AccountService get account => _account ?? Services.account;
   PinService get pins => _pins ?? Services.pins;
-  PhotoTaggingService get photoTagging => _photoTagging ?? Services.photoTagging;
+  PhotoTaggingService get photoTagging =>
+      _photoTagging ?? Services.photoTagging;
   SentimentService get sentiment => _sentiment ?? Services.sentiment;
   FogService get fog => _fog ?? Services.fog;
   PointsService get points => _points ?? Services.points;
-  SuggestedPlacesService get suggestedPlaces => _suggestedPlaces ?? Services.suggestedPlaces;
+  SuggestedPlacesService get suggestedPlaces =>
+      _suggestedPlaces ?? Services.suggestedPlaces;
   LocationService get location => _location ?? Services.location;
   GeocodingService get geocoding => _geocoding ?? Services.geocoding;
   PlaceService get places => _places ?? Services.places;
   FriendsService get friends => _friends ?? Services.friends;
+  ModerationService get moderation => _moderation ?? Services.moderation;
   OpenJioService get openJio => _openJio ?? Services.openJio;
   JioChatService get jioChat => _jioChat ?? Services.jioChat;
 

@@ -159,4 +159,17 @@ class FakePinService extends PinService {
   Future<void> classifyUnclassifiedReviews() async {
     classifyUnclassifiedReviewsCalls++;
   }
+
+  /// Pin ids passed to [deleteOwnPin], in call order.
+  final List<String> deletedPinIds = [];
+
+  /// Make deleteOwnPin() fail the way a server error would.
+  Object? deleteOwnPinError;
+
+  @override
+  Future<void> deleteOwnPin(String pinId) async {
+    deletedPinIds.add(pinId);
+    final error = deleteOwnPinError;
+    if (error != null) throw error;
+  }
 }

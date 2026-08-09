@@ -23,10 +23,14 @@ class FakeAccountService extends AccountService {
   // [hasProfile]. Lets a test control timing (with a Completer) or throw.
   Future<bool> Function()? profileExistsHandler;
 
-  // Counters so tests can check "did create / update get called?".
+  // Counters so tests can check "did create / update / delete get called?".
   int createProfileCalls = 0;
   int updateProfileCalls = 0;
   int joinDemoCommunityCalls = 0;
+  int deleteAccountCalls = 0;
+
+  // Make deleteAccount() fail the way a server error would.
+  Object? deleteAccountError;
 
   @override
   Future<bool> profileExists() async {
@@ -62,6 +66,15 @@ class FakeAccountService extends AccountService {
   @override
   Future<void> joinDemoCommunity() async {
     joinDemoCommunityCalls++;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteAccountCalls++;
+    final error = deleteAccountError;
+    if (error != null) throw error;
+    hasProfile = false;
+    profile = null;
   }
 
   @override

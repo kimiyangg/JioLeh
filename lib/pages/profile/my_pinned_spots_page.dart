@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
 import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
+import 'package:jio_leh/pages/profile/models/pinned_spot_entry.dart';
 import 'package:jio_leh/pages/profile/my_pinned_spots_page_model.dart';
 import 'package:jio_leh/pages/profile/widgets/pinned_spot_card.dart';
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/widgets/app_dialog.dart';
 import 'package:jio_leh/widgets/app_page_header.dart';
+import 'package:jio_leh/widgets/app_snack_bar.dart';
 
 /// Pushes the full grid of every place the current user has pinned.
 Future<void> showMyPinnedSpotsPage(BuildContext context) {
@@ -79,8 +82,36 @@ class _MyPinnedSpotsPageState extends State<MyPinnedSpotsPage> {
       itemCount: _model.entries.length,
       itemBuilder: (context, index) {
         final entry = _model.entries[index];
-        return PinnedSpotCard(entry: entry);
+        return PinnedSpotCard(
+          entry: entry,
+          onDelete: () => _deleteEntry(entry),
+        );
       },
+    );
+  }
+
+  /// Deletes one of the user's own pins after confirmation. This is how a user
+  /// takes down their own review, rating, or photos.
+  Future<void> _deleteEntry(PinnedSpotEntry entry) async {
+    final name = entry.pin.customName ?? entry.place.name;
+
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: 'Delete your pin at $name?',
+      message:
+          'Your rating, review, and photos for this place will be removed '
+          'for good.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final deleted = await _model.deleteEntry(entry);
+    if (!mounted) return;
+
+    context.showAppSnackBar(
+      deleted ? 'Pin deleted.' : 'Could not delete this pin.',
+      kind: deleted ? SnackBarKind.success : SnackBarKind.error,
     );
   }
 

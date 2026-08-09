@@ -6,6 +6,9 @@ import 'package:jio_leh/util/birthday.dart';
 import 'package:jio_leh/widgets/app_avatar.dart';
 import 'package:jio_leh/widgets/app_secondary_button.dart';
 
+/// The safety actions offered on someone else's profile.
+enum _ProfileMenuAction { report, block }
+
 /// Organism — the profile card: avatar + name/username, bio, birthday, and
 /// either the owner actions (Edit / Share) or the Add-Friend button.
 ///
@@ -22,7 +25,9 @@ class ProfileCard extends StatelessWidget {
     required this.requestSent,
     required this.isAlreadyFriend,
     required this.onAddFriend,
-    this.onLogout,
+    this.onSettings,
+    this.onReport,
+    this.onBlock,
   });
 
   final UserProfile? profile;
@@ -33,7 +38,15 @@ class ProfileCard extends StatelessWidget {
   final bool requestSent;
   final bool isAlreadyFriend;
   final VoidCallback? onAddFriend;
-  final VoidCallback? onLogout;
+
+  /// Opens settings. Only shown on the user's own profile.
+  final VoidCallback? onSettings;
+
+  /// Reports this profile. Only shown on someone else's profile.
+  final VoidCallback? onReport;
+
+  /// Blocks this user. Only shown on someone else's profile.
+  final VoidCallback? onBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -79,11 +92,50 @@ class ProfileCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (isOwnProfile && onLogout != null)
+                if (isOwnProfile && onSettings != null)
                   IconButton(
-                    tooltip: 'Log out',
-                    onPressed: onLogout,
-                    icon: const Icon(Icons.logout, color: AppColors.danger),
+                    tooltip: 'Settings',
+                    onPressed: onSettings,
+                    icon: const Icon(Icons.settings),
+                  )
+                // Reporting and blocking live behind the same menu on every
+                // screen that shows someone else's content, so users always
+                // know where to look for them.
+                else if (!isOwnProfile && (onReport != null || onBlock != null))
+                  PopupMenuButton<_ProfileMenuAction>(
+                    tooltip: 'More options',
+                    icon: const Icon(Icons.more_horiz),
+                    onSelected: (action) {
+                      switch (action) {
+                        case _ProfileMenuAction.report:
+                          onReport?.call();
+                        case _ProfileMenuAction.block:
+                          onBlock?.call();
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      if (onReport != null)
+                        const PopupMenuItem(
+                          value: _ProfileMenuAction.report,
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.flag_outlined),
+                            title: Text('Report this profile'),
+                          ),
+                        ),
+                      if (onBlock != null)
+                        const PopupMenuItem(
+                          value: _ProfileMenuAction.block,
+                          child: ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.block, color: AppColors.danger),
+                            title: Text(
+                              'Block this user',
+                              style: TextStyle(color: AppColors.danger),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
               ],
             ),
@@ -155,16 +207,14 @@ class ProfileCard extends StatelessWidget {
                                   ),
                                 )
                               : Icon(
-                                  requestSent
-                                      ? Icons.check
-                                      : Icons.person_add,
+                                  requestSent ? Icons.check : Icons.person_add,
                                 ),
                           label: Text(
                             requestSent
                                 ? 'Friend Request Sent'
                                 : isSendingRequest
-                                    ? 'Sending...'
-                                    : 'Add as Friend',
+                                ? 'Sending...'
+                                : 'Add as Friend',
                           ),
                         ),
                 ),

@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/app/service_provider.dart';
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/util/content_filter.dart';
 import 'package:jio_leh/util/birthday.dart';
 import 'package:jio_leh/widgets/app_avatar.dart';
 import 'package:jio_leh/widgets/app_field_box.dart';
@@ -91,12 +92,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       image = null;
     }
 
-    return Center(
-      child: AppAvatar(
-        radius: 50,
-        image: image,
-      ),
-    );
+    return Center(child: AppAvatar(radius: 50, image: image));
   }
 
   Future<void> _saveProfile() async {
@@ -106,6 +102,23 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     if (displayName.isEmpty) {
       context.showAppSnackBar(
         'Display name cannot be empty.',
+        kind: SnackBarKind.error,
+      );
+      return;
+    }
+
+    // A display name and bio are shown to everyone who opens this profile, so
+    // they are screened like any other user-generated content.
+    if (!ContentFilter.check(displayName).isAllowed) {
+      context.showAppSnackBar(
+        ContentCheck.messageFor('display name'),
+        kind: SnackBarKind.error,
+      );
+      return;
+    }
+    if (!ContentFilter.check(bio).isAllowed) {
+      context.showAppSnackBar(
+        ContentCheck.messageFor('bio'),
         kind: SnackBarKind.error,
       );
       return;
@@ -215,7 +228,8 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                             onMonthChanged: (value) =>
                                 setState(() => _selectedMonth = value),
                           ),
-                          // TODO: implement delete account function
+                          // Account deletion lives in Settings, next to the
+                          // other account-wide actions.
                           const Spacer(),
                           Padding(
                             padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),

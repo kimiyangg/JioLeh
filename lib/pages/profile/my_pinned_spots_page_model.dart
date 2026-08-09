@@ -72,6 +72,25 @@ class MyPinnedSpotsPageModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Deletes one of the user's own pinned spots, with its review and photos.
+  /// Returns whether it worked; the card is removed from the grid on success.
+  Future<bool> deleteEntry(PinnedSpotEntry entry) async {
+    final pinId = entry.pin.id;
+    if (pinId == null) return false;
+
+    try {
+      await pins.deleteOwnPin(pinId);
+      if (_disposed) return true;
+
+      _entries = _entries.where((other) => other.pin.id != pinId).toList();
+      notifyListeners();
+      return true;
+    } catch (e, st) {
+      debugPrint('MyPinnedSpotsPageModel.deleteEntry: $e\n$st');
+      return false;
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;

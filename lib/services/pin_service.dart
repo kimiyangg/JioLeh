@@ -42,7 +42,6 @@ abstract class PinService {
   /// current user. Returns null if the place does not exist.
   Future<Place?> loadPlaceById(String placeId);
 
-
   /// Looks up an existing place by its external provider id (e.g. a Google
   /// Places id). Returns null if no place has been created for it yet.
   Future<Place?> findPlaceByProvider({
@@ -58,6 +57,14 @@ abstract class PinService {
 
   /// Classifies sentiment for the current user's own pins whose review has no sentiment yet.
   Future<void> classifyUnclassifiedReviews();
+
+  /// Deletes one of the current user's own pins, with its review, rating, and
+  /// photos. The shared place row stays, because other users may have pinned
+  /// it too.
+  ///
+  /// Row-level security limits this to the caller's own pins, so passing
+  /// someone else's [pinId] deletes nothing.
+  Future<void> deleteOwnPin(String pinId);
 }
 
 class PinException implements Exception {
