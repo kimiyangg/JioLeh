@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'package:jio_leh/app/service_provider.dart';
+import 'package:jio_leh/models/content_report.dart';
 import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/pages/auth/widgets/brand_loading_animation.dart';
 import 'package:jio_leh/pages/profile/profile_page_model.dart';
+import 'package:jio_leh/pages/profile/settings_page.dart';
 import 'package:jio_leh/pages/profile/widgets/profile_card.dart';
 import 'package:jio_leh/routing/app_routing.dart';
+import 'package:jio_leh/services/moderation_service.dart';
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/widgets/app_dialog.dart';
 import 'package:jio_leh/widgets/app_page_header.dart';
 import 'package:jio_leh/widgets/app_snack_bar.dart';
+import 'package:jio_leh/widgets/report_content_sheet.dart';
 import 'package:jio_leh/pages/profile/widgets/pinned_spots_section.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -37,6 +42,7 @@ class _ProfilePageState extends State<ProfilePage> {
       account: services.account,
       friends: services.friends,
       auth: services.auth,
+      moderation: services.moderation,
       userId: widget.userId,
     )..addListener(_onModelChanged);
 
@@ -75,6 +81,73 @@ class _ProfilePageState extends State<ProfilePage> {
       case FriendRequestStatus.disposed:
         return;
     }
+  }
+
+  Future<void> _reportProfile() async {
+    final profile = _model.profile;
+    if (profile == null) return;
+
+    final submission = await showReportContentSheet(
+      context: context,
+      contentType: ReportedContentType.profile,
+    );
+    if (submission == null || !mounted) return;
+
+    final result = await _model.reportProfile(
+      reason: submission.reason,
+      details: submission.details,
+    );
+    if (!mounted) return;
+
+    switch (result) {
+      case ModerationActionResult.done:
+        context.showAppSnackBar(
+          'Thanks for reporting. We will review this profile within 24 hours.',
+          kind: SnackBarKind.success,
+        );
+      case ModerationActionResult.alreadyReported:
+        context.showAppSnackBar('You have already reported this profile.');
+      case ModerationActionResult.failure:
+        context.showAppSnackBar(
+          'Could not send your report. Please try again.',
+          kind: SnackBarKind.error,
+        );
+    }
+  }
+
+  Future<void> _blockProfile() async {
+    final profile = _model.profile;
+    if (profile == null) return;
+
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: 'Block ${profile.displayName}?',
+      message:
+          'They will not see your pins, reviews, or messages, and you '
+          'will not see theirs. They are not told that you blocked them. You '
+          'can undo this in Settings.',
+      confirmLabel: 'Block',
+      isDestructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final result = await _model.blockProfile();
+    if (!mounted) return;
+
+    if (result == ModerationActionResult.done) {
+      context.showAppSnackBar(
+        '${profile.displayName} is blocked.',
+        kind: SnackBarKind.success,
+      );
+      // Nothing on this screen is worth showing once the user is blocked.
+      if (widget.userId != null) Navigator.of(context).maybePop();
+      return;
+    }
+
+    context.showAppSnackBar(
+      'Could not block ${profile.displayName}. Please try again.',
+      kind: SnackBarKind.error,
+    );
   }
 
   Future<void> _editProfile() async {
@@ -129,10 +202,7 @@ class _ProfilePageState extends State<ProfilePage> {
           children: [
             const Text('Failed to load profile.'),
             const SizedBox(height: 8),
-            Text(
-              error,
-              textAlign: TextAlign.center,
-            ),
+            Text(error, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             TextButton(
               onPressed: _model.loadProfile,
@@ -157,15 +227,15 @@ class _ProfilePageState extends State<ProfilePage> {
             profile: profile,
             isOwnProfile: _model.isOwnProfile,
             onEdit: _editProfile,
-            onShare: () => Navigator.push(
-              context,
-              AppRoutes.shareCode(profile),
-            ),
+            onShare: () =>
+                Navigator.push(context, AppRoutes.shareCode(profile)),
             isSendingRequest: _model.sendingFriendRequest,
             requestSent: _model.friendRequestSent,
             isAlreadyFriend: _model.isAlreadyFriend,
             onAddFriend: _sendFriendRequest,
-            onLogout: _model.signOut,
+            onSettings: () => Navigator.push(context, SettingsPage.route()),
+            onReport: _reportProfile,
+            onBlock: _blockProfile,
           ),
           if (_model.isOwnProfile) ...[
             const SizedBox(height: 16),

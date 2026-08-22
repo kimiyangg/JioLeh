@@ -77,6 +77,24 @@ Release workflows depend on GitHub Actions secrets for:
 
 Do not hard-code these values in the repository.
 
+## App Review Compliance
+
+The App Store rejects apps with user-generated content that cannot moderate it,
+and apps that create accounts but cannot delete them. What satisfies those rules
+lives in the app, so keep it working when touching these areas:
+
+| Guideline | What the app does | Where |
+|---|---|---|
+| 1.2 — filter objectionable content | Offensive-language screening on reviews, place names, OpenJio captions, chat messages, display names, and bios | `lib/util/content_filter.dart` |
+| 1.2 — report mechanism | ••• menu on reviews, chat messages, and profiles, into `content_reports`; three reports auto-hide a pin | `lib/widgets/report_content_sheet.dart`, `supabase/migrations/20260809100000_content_moderation.sql` |
+| 1.2 — block abusive users | Block from a profile, a review, or a chat message; unblock in Settings | `lib/pages/profile/blocked_accounts_page.dart` |
+| 1.2 — published contact info and terms | Community guidelines with the support address, linked from sign-in and Settings | `lib/pages/profile/community_guidelines_page.dart`, `lib/config/support_contact.dart` |
+| 5.1.1(v) — account deletion | Settings → Delete account, typed confirmation, one server transaction | `lib/pages/profile/settings_page.dart`, `supabase/migrations/20260809110000_delete_own_account.sql` |
+
+Before submitting, check that `SupportContact.email` is an inbox somebody reads
+and matches the support contact on the App Store listing, and that reports get
+looked at within the 24 hours the app promises.
+
 ## Pre-Release Checklist
 
 Before tagging a release:

@@ -12,6 +12,8 @@ import 'account_service.dart';
 import 'supabase/supabase_account_service.dart';
 import 'friends_service.dart';
 import 'supabase/supabase_friends_service.dart';
+import 'moderation_service.dart';
+import 'supabase/supabase_moderation_service.dart';
 import 'place_service.dart';
 import 'google_place_service.dart';
 import 'package:jio_leh/services/suggested_places_service.dart';
@@ -26,7 +28,6 @@ import 'photo_tagging_service.dart';
 import 'google_vision_photo_tagging_service.dart';
 import 'sentiment_service.dart';
 import 'cloud_run_sentiment_service.dart';
-
 
 /// A singleton class that provides access to all application services.
 ///
@@ -44,7 +45,8 @@ class Services {
     auth: auth,
   );
 
-  static final PhotoTaggingService photoTagging = GoogleVisionPhotoTaggingService();
+  static final PhotoTaggingService photoTagging =
+      GoogleVisionPhotoTaggingService();
 
   static final SentimentService sentiment = CloudRunSentimentService();
 
@@ -82,7 +84,13 @@ class Services {
     auth: auth,
   );
 
+  static final ModerationService moderation = SupabaseModerationService(
+    client: _client,
+    auth: auth,
+  );
+
   static final PlaceService places = GooglePlaceService();
 
-  static final SuggestedPlacesService suggestedPlaces = SupabaseSuggestedPlacesService(client: _client, auth: auth);
+  static final SuggestedPlacesService suggestedPlaces =
+      SupabaseSuggestedPlacesService(client: _client, auth: auth);
 }

@@ -1,20 +1,34 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:jio_leh/models/place.dart';
+import 'package:jio_leh/models/content_report.dart';
 import 'package:jio_leh/models/user_pin.dart';
+import 'package:jio_leh/services/moderation_service.dart';
 import 'package:jio_leh/pages/map/shared_place_details_page_model.dart';
 
 import '../../services/fakes/fake_account_service.dart';
 import '../../services/fakes/fake_auth_service.dart';
+import '../../services/fakes/fake_moderation_service.dart';
 import '../../services/fakes/fake_pin_service.dart';
+
+final _me = User(
+  id: 'current-user',
+  appMetadata: const {},
+  userMetadata: const {},
+  aud: 'authenticated',
+  createdAt: '2026-01-01T00:00:00.000Z',
+);
 
 UserPin _pin(
   String userId, {
+  String? id,
   int? rating,
   List<String> tags = const [],
   String? sentimentLabel,
   double? sentimentScore,
 }) => UserPin(
+  id: id,
   userId: userId,
   emoji: '🍽️',
   rating: rating,
@@ -29,12 +43,18 @@ Place _place(List<UserPin> pins) =>
 SharedPlaceDetailsPageModel _buildModel(
   Place place, {
   List<String> photoUrls = const [],
+  FakeModerationService? moderation,
+  FakePinService? pins,
+  bool signedIn = false,
 }) {
   return SharedPlaceDetailsPageModel(
     place: place,
     account: FakeAccountService(),
-    pins: FakePinService(photoUrls: photoUrls),
-    auth: FakeAuthService(),
+    pins: pins ?? FakePinService(photoUrls: photoUrls),
+    auth: signedIn
+        ? FakeAuthService(user: _me, signedIn: true)
+        : FakeAuthService(),
+    moderation: moderation ?? FakeModerationService(),
   );
 }
 
@@ -138,31 +158,37 @@ void main() {
       expect(model.sentimentReviewCount, 0);
     });
 
-    test('is 100 when only one review is classified and it is positive', () async {
-      final model = _buildModel(
-        _place([
-          _pin('a', sentimentLabel: 'POSITIVE', sentimentScore: 0.9),
-          _pin('b'),
-        ]),
-      );
-      await model.load();
+    test(
+      'is 100 when only one review is classified and it is positive',
+      () async {
+        final model = _buildModel(
+          _place([
+            _pin('a', sentimentLabel: 'POSITIVE', sentimentScore: 0.9),
+            _pin('b'),
+          ]),
+        );
+        await model.load();
 
-      expect(model.positivePercent, 100);
-      expect(model.sentimentReviewCount, 1);
-    });
+        expect(model.positivePercent, 100);
+        expect(model.sentimentReviewCount, 1);
+      },
+    );
 
-    test('is 100 when exactly two classified reviews are both positive', () async {
-      final model = _buildModel(
-        _place([
-          _pin('a', sentimentLabel: 'POSITIVE', sentimentScore: 0.9),
-          _pin('b', sentimentLabel: 'POSITIVE', sentimentScore: 0.8),
-        ]),
-      );
-      await model.load();
+    test(
+      'is 100 when exactly two classified reviews are both positive',
+      () async {
+        final model = _buildModel(
+          _place([
+            _pin('a', sentimentLabel: 'POSITIVE', sentimentScore: 0.9),
+            _pin('b', sentimentLabel: 'POSITIVE', sentimentScore: 0.8),
+          ]),
+        );
+        await model.load();
 
-      expect(model.positivePercent, 100);
-      expect(model.sentimentReviewCount, 2);
-    });
+        expect(model.positivePercent, 100);
+        expect(model.sentimentReviewCount, 2);
+      },
+    );
 
     test('excludes mixed and unclassified reviews', () async {
       final model = _buildModel(
@@ -202,6 +228,116 @@ void main() {
       await model.load();
 
       expect(model.positivePercent, 0);
+    });
+  });
+
+  group('moderation', () {
+    test(
+      'reporting a review files it and hides it from the reporter',
+      () async {
+        final moderation = FakeModerationService();
+        final model = _buildModel(
+          _place([_pin('a', id: 'pin-a'), _pin('b', id: 'pin-b')]),
+          moderation: moderation,
+        );
+        await model.load();
+
+        final result = await model.reportPin(
+          entry: model.entries.first,
+          reason: ReportReason.hateSpeech,
+          details: 'Slurs in the review.',
+        );
+
+        expect(result, ModerationActionResult.done);
+        expect(moderation.reports.single.contentId, 'pin-a');
+        expect(
+          moderation.reports.single.contentType,
+          ReportedContentType.pinReview,
+        );
+        expect(model.entries.map((entry) => entry.pin.id), ['pin-b']);
+      },
+    );
+
+    test('a repeat report still hides the review', () async {
+      final moderation = FakeModerationService(throwAlreadyReported: true);
+      final model = _buildModel(
+        _place([_pin('a', id: 'pin-a')]),
+        moderation: moderation,
+      );
+      await model.load();
+
+      final result = await model.reportPin(
+        entry: model.entries.first,
+        reason: ReportReason.spam,
+      );
+
+      expect(result, ModerationActionResult.alreadyReported);
+      expect(model.entries, isEmpty);
+    });
+
+    test('blocking an author drops every review they wrote here', () async {
+      final moderation = FakeModerationService();
+      final model = _buildModel(
+        _place([
+          _pin('a', id: 'pin-a1'),
+          _pin('a', id: 'pin-a2'),
+          _pin('b', id: 'pin-b'),
+        ]),
+        moderation: moderation,
+      );
+      await model.load();
+
+      final result = await model.blockAuthor(model.entries.first);
+
+      expect(result, ModerationActionResult.done);
+      expect(moderation.blockedIds, ['a']);
+      expect(model.entries.map((entry) => entry.pin.id), ['pin-b']);
+    });
+
+    test('a blocked author\'s reviews never load', () async {
+      final moderation = FakeModerationService()..blockedIds.add('b');
+      final model = _buildModel(
+        _place([_pin('a', id: 'pin-a'), _pin('b', id: 'pin-b')]),
+        moderation: moderation,
+      );
+
+      await model.load();
+
+      expect(model.entries.map((entry) => entry.pin.id), ['pin-a']);
+    });
+
+    test('an already-reported review never loads', () async {
+      final moderation = FakeModerationService();
+      await moderation.reportContent(
+        contentType: ReportedContentType.pinReview,
+        contentId: 'pin-b',
+        reason: ReportReason.other,
+      );
+      final model = _buildModel(
+        _place([_pin('a', id: 'pin-a'), _pin('b', id: 'pin-b')]),
+        moderation: moderation,
+      );
+
+      await model.load();
+
+      expect(model.entries.map((entry) => entry.pin.id), ['pin-a']);
+    });
+
+    test('deleting your own review removes the pin', () async {
+      final pins = FakePinService();
+      final model = _buildModel(
+        _place([_pin('current-user', id: 'pin-mine')]),
+        pins: pins,
+        signedIn: true,
+      );
+      await model.load();
+
+      final entry = model.entries.single;
+      expect(entry.isCurrentUser, isTrue);
+
+      expect(await model.deleteOwnPin(entry), isTrue);
+      expect(pins.deletedPinIds, ['pin-mine']);
+      expect(model.entries, isEmpty);
     });
   });
 }

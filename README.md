@@ -51,6 +51,11 @@ The app currently includes:
 - Nearby place loading around the current map area.
 - A map toolbar for recentering and adding pins, plus a current-area bar.
 - An optional demo community that new users can join during onboarding.
+- Community safety: an offensive-language filter on everything users type,
+  reporting and blocking from reviews, chat messages, and profiles, a blocked
+  accounts screen, and in-app community guidelines.
+- In-app account deletion that removes the profile, pins, reviews, photos,
+  OpenJios, messages, and the sign-in account itself.
 
 ## Product Direction
 

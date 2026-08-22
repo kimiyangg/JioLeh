@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -185,6 +186,85 @@ class SupabaseAccountService extends AccountService {
         .maybeSingle();
 
     return row == null ? null : UserProfile.fromMap(row);
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final userId = auth.getCurrentUserId();
+
+    // Storage files have to go while the user's own storage policies still
+    // apply — once the account is gone, nothing can authorise removing them.
+    await _removeUploadedFiles(userId);
+
+    // One transaction on the server clears every row the user owns and the
+    // sign-in account itself. See the `delete_own_account` migration.
+    await _supabase.rpc('delete_own_account');
+
+    // The session now points at a user that no longer exists, so end it before
+    // anything else tries to use it.
+    await auth.signOut();
+  }
+
+  /// Removes the user's pin photos, profile photo, and chat photos from
+  /// storage.
+  ///
+  /// This is the only thing that deletes their files: Postgres rejects direct
+  /// deletes from `storage.objects`, so `delete_own_account` cannot do it and
+  /// the Storage API has to, while the user's own policies still apply.
+  ///
+  /// Best-effort all the same — a storage failure must not leave someone unable
+  /// to delete their account. Any file that survives is already unreachable,
+  /// because the rows naming it are gone.
+  Future<void> _removeUploadedFiles(String userId) async {
+    try {
+      final pins = await _supabase
+          .from('user_pins')
+          .select('photo_paths')
+          .eq('user_id', userId);
+
+      final pinPhotoPaths = pins
+          .expand((row) => (row['photo_paths'] as List<dynamic>?) ?? const [])
+          .map((path) => path.toString())
+          .toList();
+
+      if (pinPhotoPaths.isNotEmpty) {
+        await _supabase.storage.from('pin-photos').remove(pinPhotoPaths);
+      }
+
+      // Avatars are stored as `<userId>/avatar.<extension>`, and the extension
+      // follows whatever the user last uploaded, so list the folder instead of
+      // guessing the file name.
+      final avatarFiles = await _supabase.storage
+          .from('profile-photos')
+          .list(path: userId);
+
+      if (avatarFiles.isNotEmpty) {
+        await _supabase.storage
+            .from('profile-photos')
+            .remove(avatarFiles.map((file) => '$userId/${file.name}').toList());
+      }
+
+      // Chat photos live under the event's folder, not the user's, so the
+      // paths have to be read from the messages before those rows are deleted.
+      final messages = await _supabase
+          .from('jio_chat_messages')
+          .select('image_path')
+          .eq('sender_id', userId)
+          .not('image_path', 'is', null);
+
+      final chatPhotoPaths = messages
+          .map((row) => row['image_path'] as String?)
+          .whereType<String>()
+          .toList();
+
+      if (chatPhotoPaths.isNotEmpty) {
+        await _supabase.storage.from('chat-photos').remove(chatPhotoPaths);
+      }
+    } catch (e) {
+      // Swallowed on purpose: the account delete below is the part that must
+      // not be blocked.
+      debugPrint('SupabaseAccountService._removeUploadedFiles: $e');
+    }
   }
 }
 

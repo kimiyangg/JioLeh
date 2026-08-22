@@ -39,14 +39,16 @@ class _FriendsPageState extends State<FriendsPage> {
     _didInit = true;
 
     final services = ServiceProvider.of(context)!;
-    _model = FriendsPageModel(
-      friends: services.friends,
-      account: services.account,
-      auth: services.auth,
-      points: services.points,
-    )
-      ..addListener(_rebuild)
-      ..start();
+    _model =
+        FriendsPageModel(
+            friends: services.friends,
+            account: services.account,
+            auth: services.auth,
+            points: services.points,
+            moderation: services.moderation,
+          )
+          ..addListener(_rebuild)
+          ..start();
   }
 
   void _rebuild() => setState(() {});
@@ -103,10 +105,7 @@ class _FriendsPageState extends State<FriendsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const AppPageHeader(
-                title: "Friends",
-                closeBtn: false,
-              ),
+              const AppPageHeader(title: "Friends", closeBtn: false),
               const SizedBox(height: 20),
               AppSelectionBar(
                 items: _items,

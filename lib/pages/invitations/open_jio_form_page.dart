@@ -13,6 +13,7 @@ import 'package:jio_leh/pages/invitations/widgets/friend_avatar_wrap.dart';
 import 'package:jio_leh/util/datetime_format.dart';
 
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/util/content_filter.dart';
 import 'package:jio_leh/widgets/app_dialog.dart';
 import 'package:jio_leh/widgets/app_field_box.dart';
 import 'package:jio_leh/widgets/app_map_snippet.dart';
@@ -263,6 +264,15 @@ class _OpenJioFormPageState extends State<OpenJioFormPage> {
   }
 
   Future<void> _submit(List<UserFriend> friends) async {
+    // Screen the caption before the invite goes out to everyone on it.
+    if (!ContentFilter.check(_captionController.text).isAllowed) {
+      context.showAppSnackBar(
+        ContentCheck.messageFor('caption'),
+        kind: SnackBarKind.error,
+      );
+      return;
+    }
+
     final selectedFriends = friends
         .where((friend) => _selectedFriendIds.contains(friend.userProfile.id))
         .toList();

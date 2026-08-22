@@ -284,10 +284,10 @@ class SupabasePinService extends PinService {
   @override
   Future<List<Place>> loadPlacesPinnedByUser(String userId) async {
     final rows = await _supabase
-      .from(_placesTable)
-      .select(_placeColumns)
-      .eq('user_pins.user_id', userId)
-      .order('created_at', referencedTable: 'user_pins', ascending: false);
+        .from(_placesTable)
+        .select(_placeColumns)
+        .eq('user_pins.user_id', userId)
+        .order('created_at', referencedTable: 'user_pins', ascending: false);
 
     return rows.map(Place.fromMap).toList();
   }
@@ -297,10 +297,12 @@ class SupabasePinService extends PinService {
     // Left-joins user_pins (unlike _placeColumns' inner join), so a place with no visible pins still resolves.
     final row = await _supabase
         .from(_placesTable)
-        .select('id, name, latitude, longitude, pin_count, category, '
-            'user_pins(id, user_id, place_id, custom_name, emoji, ratings, '
-            'reviews, photo_paths, is_private, sentiment_label, '
-            'sentiment_score)')
+        .select(
+          'id, name, latitude, longitude, pin_count, category, '
+          'user_pins(id, user_id, place_id, custom_name, emoji, ratings, '
+          'reviews, photo_paths, is_private, sentiment_label, '
+          'sentiment_score)',
+        )
         .eq('id', placeId)
         .maybeSingle();
 
@@ -336,7 +338,43 @@ class SupabasePinService extends PinService {
     }
   }
 
-    // Points are a bonus, not a critical path — award best-effort so a
+  @override
+  Future<void> deleteOwnPin(String pinId) async {
+    final userId = auth.getCurrentUserId();
+
+    // Read the photo paths before the row goes, or there is no way left to
+    // find the files. Matching on user_id as well as id keeps the delete from
+    // depending on row-level security alone.
+    final row = await _supabase
+        .from(_userPinsTable)
+        .select('photo_paths')
+        .eq('id', pinId)
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (row == null) return;
+
+    await _supabase
+        .from(_userPinsTable)
+        .delete()
+        .eq('id', pinId)
+        .eq('user_id', userId);
+
+    final photoPaths = ((row['photo_paths'] as List<dynamic>?) ?? const [])
+        .map((path) => path.toString())
+        .toList();
+
+    if (photoPaths.isEmpty) return;
+
+    try {
+      await _supabase.storage.from(_photoBucket).remove(photoPaths);
+    } catch (_) {
+      // The pin is already gone, which is what the user asked for. Leftover
+      // files are unreachable without the row that named them.
+    }
+  }
+
+  // Points are a bonus, not a critical path — award best-effort so a
   // points-write hiccup never fails an otherwise-successful pin save.
   Future<void> _awardPinPoints(String pinId, int photoCount) async {
     try {

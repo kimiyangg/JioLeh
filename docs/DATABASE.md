@@ -62,6 +62,7 @@ user id and is created during onboarding by `AccountService.createProfile`.
 | `photo_paths` | text[] | Supabase Storage paths, maximum three photos |
 | `created_at` | timestamp | Row creation time |
 | `ai_tags` | text[] | Google Cloud Vision labels, confidence ≥ 0.7 |
+| `is_hidden` | boolean | Set by moderation; hidden pins are visible only to their owner |
 
 ### `friendships`
 
@@ -194,6 +195,42 @@ but never updated or deleted.
 | `tile_y` | integer | Tile y coordinate; part of the primary key |
 | `explored_at` | timestamp | When the tile was first explored |
 
+### `content_reports`
+
+`content_reports` holds one row per report a user files about a piece of
+user-generated content. It backs the reporting requirement in App Store Review
+Guideline 1.2.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | uuid | Primary key |
+| `reporter_id` | uuid | Who filed the report (cascade delete) |
+| `content_type` | text | `pin_review`, `chat_message`, `profile`, or `open_jio` |
+| `content_id` | uuid | Id of the reported row; not a foreign key, since the table it points at depends on `content_type` and a report outlives its content |
+| `content_owner_id` | uuid | Who posted it, if known (set null on profile delete) |
+| `reason` | text | `spam`, `harassment`, `hate_speech`, `sexual_content`, `violence`, or `other` |
+| `details` | text | Optional free text, maximum 500 characters |
+| `status` | text | `pending`, `actioned`, or `dismissed` |
+| `created_at` | timestamp | Row creation time |
+
+A row is unique per `(reporter_id, content_type, content_id)`, so one user
+cannot report the same content twice. Moderation runs with the service role,
+which bypasses row-level security; ordinary users can only insert reports and
+read their own.
+
+### `blocked_users`
+
+`blocked_users` holds the block list. Blocking is one-directional to store and
+mutual in effect: neither side sees the other's content afterwards.
+
+| Column | Type | Notes |
+|---|---|---|
+| `blocker_id` | uuid | Who blocked (cascade delete); part of the primary key |
+| `blocked_id` | uuid | Who was blocked (cascade delete); part of the primary key |
+| `created_at` | timestamp | Row creation time |
+
+A user cannot block themselves, and the blocked user is never told.
+
 ### `demo_community_bots` and `demo_community_enrolments`
 
 These tables back the opt-in demo community offered during onboarding.
@@ -237,7 +274,11 @@ Current policy direction:
 - Authenticated users can read all places, and create or update only places they
   created.
 - Users can manage their own pins.
-- Users can read non-private pins from accepted friends.
+- Users can read non-private pins from accepted friends, unless the pin is
+  hidden by moderation or either user has blocked the other.
+- Users can file reports and read only the reports they filed; reports cannot be
+  edited or withdrawn from the app.
+- A block list is readable and writable only by the user who made it.
 - Friendship rows are visible to the requester and addressee; only the addressee
   can accept or block.
 - OpenJio events are visible to their creator and to invited users; only the
@@ -260,6 +301,9 @@ Helper functions used by these policies:
   a user has an invite status row for an event.
 - `public.can_access_jio_chat(p_event_id uuid, p_user_id uuid)` checks whether a
   user is the event creator or an accepted invitee.
+- `public.is_blocked(user_a uuid, user_b uuid)` checks whether either user has
+  blocked the other. Security definer, because each side's block rows are
+  private to them.
 
 Other database automation:
 
@@ -268,6 +312,18 @@ Other database automation:
 - `sync_place_pin_stats()` maintains `places.pin_count` and auto-approves
   user-created places once enough distinct users have pinned them.
 - `award_jio_points_on_accept()` credits an OpenJio event's sender with points when an invitee accepts.
+- `hide_heavily_reported_pin()` fires after a report is filed and sets
+  `user_pins.is_hidden` once three different people have reported the same
+  review, so objectionable content comes down without waiting for a moderator.
+- `delete_own_account()` deletes the caller and everything they own, in one
+  transaction, and is the only way the app deletes an account. It clears the
+  rows whose foreign keys point at `auth.users` without a cascade
+  (`jio_chat_messages`, `open_jio_invite_statuses`, `open_jio_events`), unlinks
+  authorship on shared `places`, then deletes the `auth.users` row, which
+  cascades everything keyed to `profiles`. Security definer, executable only by
+  `authenticated`. It deliberately leaves `storage.objects` alone: Postgres
+  rejects direct deletes from storage tables, so the client removes the user's
+  files through the Storage API before calling this.
 - The `delete-expired-open-jios` `pg_cron` job deletes OpenJio events 24 hours
   after their event time, every hour on the hour.
 

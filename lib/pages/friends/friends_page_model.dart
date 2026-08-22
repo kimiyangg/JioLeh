@@ -6,6 +6,7 @@ import 'package:jio_leh/models/user_profile.dart';
 import 'package:jio_leh/services/account_service.dart';
 import 'package:jio_leh/services/auth_service.dart';
 import 'package:jio_leh/services/friends_service.dart';
+import 'package:jio_leh/services/moderation_service.dart';
 import 'package:jio_leh/services/points_service.dart';
 
 /// Presentation state and logic for [FriendsPage].
@@ -18,6 +19,7 @@ class FriendsPageModel extends ChangeNotifier {
     required this.account,
     required this.auth,
     required this.points,
+    required this.moderation,
   });
 
   // Dependencies
@@ -25,6 +27,7 @@ class FriendsPageModel extends ChangeNotifier {
   final AccountService account;
   final AuthService auth;
   final PointsService points;
+  final ModerationService moderation;
 
   // States: what it holds
   List<UserFriend> _allFriends = [];
@@ -36,13 +39,21 @@ class FriendsPageModel extends ChangeNotifier {
   bool _searching = false;
   bool _disposed = false;
 
+  // Blocking hides people from each other everywhere in the app, including the
+  // friends list, the requests tabs, the leaderboard, and username search.
+  Set<String> _blockedUserIds = const {};
+
   // Getters: intentionally unchangeable here, only readable
   List<UserFriend> get acceptedFriends =>
-      _allFriends.where((f) => f.isAccepted).toList();
+      _visibleFriends.where((f) => f.isAccepted).toList();
   List<UserFriend> get incomingRequests =>
-      _allFriends.where((f) => f.isIncomingRequest).toList();
+      _visibleFriends.where((f) => f.isIncomingRequest).toList();
   List<UserFriend> get outgoingRequests =>
-      _allFriends.where((f) => f.isOutgoingRequest).toList();
+      _visibleFriends.where((f) => f.isOutgoingRequest).toList();
+
+  Iterable<UserFriend> get _visibleFriends => _allFriends.where(
+    (friend) => !_blockedUserIds.contains(friend.userProfile.id),
+  );
   List<LeaderboardEntry> get leaderboard => _leaderboard;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -67,6 +78,7 @@ class FriendsPageModel extends ChangeNotifier {
     notifyListeners();
 
     try {
+      _blockedUserIds = await _loadBlockedUserIds();
       final all = await friends.getUserFriends();
       if (_disposed) return;
       _allFriends = all;
@@ -94,6 +106,17 @@ class FriendsPageModel extends ChangeNotifier {
       _error = e.toString();
     }
     notifyListeners();
+  }
+
+  /// The users this person has blocked. Best-effort: a failure here must not
+  /// stop the friends list from loading.
+  Future<Set<String>> _loadBlockedUserIds() async {
+    try {
+      return await moderation.loadBlockedUserIds();
+    } catch (e, st) {
+      debugPrint('FriendsPageModel._loadBlockedUserIds: $e\n$st');
+      return const {};
+    }
   }
 
   Future<List<LeaderboardEntry>> _fetchLeaderboard() {
@@ -130,7 +153,10 @@ class FriendsPageModel extends ChangeNotifier {
     try {
       final result = await account.findByUsername(trimmed);
       if (_disposed) return;
-      _searchResult = result;
+      // A blocked account should be unreachable, not merely muted.
+      _searchResult = result == null || _blockedUserIds.contains(result.id)
+          ? null
+          : result;
     } finally {
       if (!_disposed) {
         _searching = false;

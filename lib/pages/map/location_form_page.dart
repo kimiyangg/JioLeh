@@ -22,6 +22,7 @@ import 'package:jio_leh/widgets/app_star_rating.dart';
 import 'package:jio_leh/widgets/app_text_field.dart';
 
 import 'package:jio_leh/theme.dart';
+import 'package:jio_leh/util/content_filter.dart';
 
 Future<LocationFormResult?> showLocationFormPage(
   BuildContext context,
@@ -364,6 +365,17 @@ class _LocationFormPageState extends State<LocationFormPage> {
       return;
     }
 
+    final offensiveField = LocationFormPageModel.offensiveField(
+      name: _nameController.text,
+      review: _reviewController.text,
+    );
+    if (offensiveField != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ContentCheck.messageFor(offensiveField))),
+      );
+      return;
+    }
+
     LocationFormResult? result;
     try {
       result = await _model.save(
@@ -379,9 +391,9 @@ class _LocationFormPageState extends State<LocationFormPage> {
       final message = error is PinException
           ? error.toString()
           : 'Could not save location: $error';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
       return;
     }
 
@@ -467,9 +479,9 @@ class _LocationFormPageState extends State<LocationFormPage> {
                 const SizedBox(height: 16),
                 if (lat != null && lng != null) ...[
                   AppMapSnippet(
-                    latitude: lat, 
-                    longitude: lng, 
-                    emoji: _model.currentType.emoji
+                    latitude: lat,
+                    longitude: lng,
+                    emoji: _model.currentType.emoji,
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -496,9 +508,7 @@ class _LocationFormPageState extends State<LocationFormPage> {
                     onPressed: _model.isSaving ? null : _resetPlaceSelection,
                     child: const Text(
                       'Search instead',
-                      style: TextStyle(
-                        decoration: TextDecoration.underline
-                      ),
+                      style: TextStyle(decoration: TextDecoration.underline),
                     ),
                   ),
                 ] else ...[
@@ -539,9 +549,7 @@ class _LocationFormPageState extends State<LocationFormPage> {
                       onPressed: _model.enterManually,
                       child: const Text(
                         "Can't find the place you want? Add it manually",
-                        style: TextStyle(
-                          decoration: TextDecoration.underline
-                        ),
+                        style: TextStyle(decoration: TextDecoration.underline),
                       ),
                     ),
                   ),
@@ -566,7 +574,9 @@ class _LocationFormPageState extends State<LocationFormPage> {
                               label: '${option.emoji} ${option.label}',
                             ),
                         ],
-                        selectedIndex: PinType.values.indexOf(_model.currentType),
+                        selectedIndex: PinType.values.indexOf(
+                          _model.currentType,
+                        ),
                         onChanged: (index) {
                           if (_model.isSaving) return;
                           _model.setCurrentType(PinType.values[index]);

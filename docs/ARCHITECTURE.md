@@ -116,6 +116,7 @@ sees only the abstract type.
 | auth | abstract + impl + fake | reference implementation |
 | account | abstract + impl + fake | modernized |
 | friends | abstract + impl + fake | `FriendsService` + `SupabaseFriendsService` + `FakeFriendsService` |
+| moderation | abstract + impl + fake | `ModerationService` + `SupabaseModerationService` + `FakeModerationService`; reporting and blocking |
 | open_jio | abstract + impl + fake | `OpenJioService` + `SupabaseOpenJioService` + `FakeOpenJioService` |
 | pin | abstract + impl + fake | `PinService` + `SupabasePinService` + `FakePinService` |
 | place | abstract + impl + fake | `PlaceService` + `GooglePlaceService` (Google Places, not Supabase) + `FakePlaceService` |
