@@ -319,9 +319,11 @@ Other database automation:
   transaction, and is the only way the app deletes an account. It clears the
   rows whose foreign keys point at `auth.users` without a cascade
   (`jio_chat_messages`, `open_jio_invite_statuses`, `open_jio_events`), unlinks
-  authorship on shared `places`, drops leftover storage rows, then deletes the
-  `auth.users` row, which cascades everything keyed to `profiles`. Security
-  definer, executable only by `authenticated`.
+  authorship on shared `places`, then deletes the `auth.users` row, which
+  cascades everything keyed to `profiles`. Security definer, executable only by
+  `authenticated`. It deliberately leaves `storage.objects` alone: Postgres
+  rejects direct deletes from storage tables, so the client removes the user's
+  files through the Storage API before calling this.
 - The `delete-expired-open-jios` `pg_cron` job deletes OpenJio events 24 hours
   after their event time, every hour on the hour.
 

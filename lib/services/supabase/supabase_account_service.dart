@@ -205,12 +205,16 @@ class SupabaseAccountService extends AccountService {
     await auth.signOut();
   }
 
-  /// Removes the user's pin photos and profile photo from storage.
+  /// Removes the user's pin photos, profile photo, and chat photos from
+  /// storage.
   ///
-  /// Best-effort: a storage failure must not leave a user unable to delete
-  /// their account, and `delete_own_account` clears any leftover object rows.
-  /// Chat photos are not removed here because `chat-photos` has no delete
-  /// policy for ordinary users; the migration unlinks those rows instead.
+  /// This is the only thing that deletes their files: Postgres rejects direct
+  /// deletes from `storage.objects`, so `delete_own_account` cannot do it and
+  /// the Storage API has to, while the user's own policies still apply.
+  ///
+  /// Best-effort all the same — a storage failure must not leave someone unable
+  /// to delete their account. Any file that survives is already unreachable,
+  /// because the rows naming it are gone.
   Future<void> _removeUploadedFiles(String userId) async {
     try {
       final pins = await _supabase
@@ -239,9 +243,26 @@ class SupabaseAccountService extends AccountService {
             .from('profile-photos')
             .remove(avatarFiles.map((file) => '$userId/${file.name}').toList());
       }
+
+      // Chat photos live under the event's folder, not the user's, so the
+      // paths have to be read from the messages before those rows are deleted.
+      final messages = await _supabase
+          .from('jio_chat_messages')
+          .select('image_path')
+          .eq('sender_id', userId)
+          .not('image_path', 'is', null);
+
+      final chatPhotoPaths = messages
+          .map((row) => row['image_path'] as String?)
+          .whereType<String>()
+          .toList();
+
+      if (chatPhotoPaths.isNotEmpty) {
+        await _supabase.storage.from('chat-photos').remove(chatPhotoPaths);
+      }
     } catch (e) {
       // Swallowed on purpose: the account delete below is the part that must
-      // not be blocked. Orphaned objects are unlinked server-side.
+      // not be blocked.
       debugPrint('SupabaseAccountService._removeUploadedFiles: $e');
     }
   }
